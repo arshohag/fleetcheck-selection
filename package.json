@@ -1,16 +1,17 @@
 {
   "name": "fleetcheck-quarterly-selection",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "FleetCheck case study, Part 4 Option A: reproducible, idempotent quarterly random vehicle selection",
   "private": true,
   "type": "module",
   "scripts": {
+    "demo": "tsc -p tsconfig.demo.json && node dist/examples/demo.js",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "typescript": "^5.6.0",
-    "vitest": "^2.1.0"
+    "vitest": "^5.1.2"
   }
 }

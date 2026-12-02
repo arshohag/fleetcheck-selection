@@ -4,6 +4,8 @@ import { selectVehicles, toBasisPoints, validateQuarter, type SelectionResult } 
 export interface StoredSelection extends SelectionResult {
   /** Kept secret until the pick is made; stored with the result so an auditor can reproduce it */
   seedHex: string;
+  /** Frozen input snapshot; today's active fleet may differ when an auditor verifies later. */
+  snapshotVehicleIds: string[];
   createdAt: string;
 }
 
@@ -78,6 +80,7 @@ export async function runQuarterlySelection(
   const record: StoredSelection = {
     ...result,
     seedHex,
+    snapshotVehicleIds: [...vehicleIds].sort(),
     createdAt: (deps.now ?? (() => new Date()))().toISOString(),
   };
 

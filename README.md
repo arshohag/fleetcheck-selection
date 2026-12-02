@@ -6,13 +6,21 @@ and fast from 20 to 200,000 vehicles.
 
 ## Run it
 
-Needs Node 20 or newer.
+Needs Node 22.12 or newer.
 
 ```bash
 npm install
+npm run demo     # print a sample selection and its verification data
 npm test          # 26 tests
 npm run typecheck
 ```
+
+The demo walks through a first quarterly pick, an idempotent repeat, the next quarter, auditor
+verification, a small-fleet rounding edge case, and a conflicting percentage. It stores generated
+seeds and exact sorted vehicle snapshots in `.data/selections.json`, so rerunning the command returns
+the same records (`created: false` for records already saved). The file is ignored by Git; remove it
+to start the scenarios over. This local JSON store is for a single-process demo; use the database
+schema below for deployments with multiple processes or concurrent writers.
 
 ## How it works
 
@@ -22,9 +30,10 @@ npm run typecheck
    so every vehicle has exactly the same chance, `k / n`.
 3. **Count.** `k = ceil(n x percentage)`, minimum 1 for any non-empty fleet at more than 0%.
    Integer maths in basis points (25% = 2500), so there is no floating point drift.
-4. **Record.** One row per company and quarter stores: the seed, the percentage, a SHA-256 hash of the
-   sorted eligible vehicle ids (`snapshotHash`), a hash of the seed (`seedCommitment`), the algorithm
-   version and the selected ids. The id list itself is stored in S3 with Object Lock (`db/schema.sql`).
+4. **Record.** One row per company and quarter stores: the seed, the percentage, the exact sorted
+   eligible vehicle ids, a SHA-256 hash of those ids (`snapshotHash`), a hash of the seed
+   (`seedCommitment`), the algorithm version and the selected ids. The demo persists this record in
+   `.data/selections.json`; production can store the id list in S3 with Object Lock (`db/schema.sql`).
 
 ### Why an auditor can reproduce it
 `verifySelection(record, snapshotIds)` recomputes the whole pick from the stored seed and snapshot
@@ -62,7 +71,9 @@ n = eligible vehicles, k = vehicles picked.
 | Snapshot hash | O(n) | O(1) |
 | Verify | same as selecting | O(n) |
 
-Overall O(n log n) time and O(n) space. Measured: 200,000 vehicles in about 0.5 s on a laptop-class machine.
+Overall selection is O(n log n) time and O(n) space. The local JSON store reads and rewrites its
+records on insertion, so that part is O(r + n) for r stored runs and an n-vehicle snapshot. Measured:
+200,000 vehicles in about 0.5 s on a laptop-class machine.
 A bounded heap would bring the pick step to O(n log k); not needed at this size.
 
 ## Edge cases
