@@ -1,6 +1,6 @@
 {
   "name": "fleetcheck-quarterly-selection",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "FleetCheck case study, Part 4 Option A: reproducible, idempotent quarterly random vehicle selection",
   "private": true,
   "type": "module",
