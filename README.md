@@ -15,11 +15,12 @@ npm test          # 26 tests
 npm run typecheck
 ```
 
-The demo creates 20 sample vehicle ids, selects 25% of them, and prints the saved result as JSON.
-It stores the generated seed and exact sorted vehicle snapshot in `.data/selections.json`, so rerunning
-the command for the same company and quarter returns the same selection (`created: false`). The file is
-ignored by Git. Remove it to start the demo over. This local JSON store is for a single-process demo;
-use the database schema below for deployments with multiple processes or concurrent writers.
+The demo walks through a first quarterly pick, an idempotent repeat, the next quarter, auditor
+verification, a small-fleet rounding edge case, and a conflicting percentage. It stores generated
+seeds and exact sorted vehicle snapshots in `.data/selections.json`, so rerunning the command returns
+the same records (`created: false` for records already saved). The file is ignored by Git; remove it
+to start the scenarios over. This local JSON store is for a single-process demo; use the database
+schema below for deployments with multiple processes or concurrent writers.
 
 ## How it works
 
