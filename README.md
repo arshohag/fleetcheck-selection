@@ -10,9 +10,14 @@ Needs Node 20 or newer.
 
 ```bash
 npm install
+npm run demo     # print a sample selection and its verification data
 npm test          # 26 tests
 npm run typecheck
 ```
+
+The demo creates 20 sample vehicle ids, selects 25% of them, and prints the result as JSON.
+It generates a fresh random seed on each run; the printed `seedHex` lets you reproduce that run
+with the same inputs. The demo uses sample data only and does not connect to a database.
 
 ## How it works
 
